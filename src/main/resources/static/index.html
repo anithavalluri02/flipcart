@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Flipcart Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(120deg, #f6d365, #fda085);
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 1rem;
+            text-align: center;
+        }
+        nav {
+            margin: 1rem;
+            text-align: center;
+        }
+        nav a {
+            margin: 0 1rem;
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        nav a:hover {
+            color: #e74c3c;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            margin: 1rem;
+            padding: 1rem;
+            width: 200px;
+            text-align: center;
+        }
+        .card img {
+            max-width: 100%;
+        }
+        .card button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .card button:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Flipcart Demo Store</h1>
+</header>
+
+<nav>
+    <a href="#">Home</a>
+    <a href="#">Products</a>
+    <a href="#">Cart</a>
+    <a href="#">Contact Us</a>
+</nav>
+
+<div class="container">
+    <!-- Example products -->
+    <div class="card">
+        <img src="https://via.placeholder.com/150" alt="Product 1" />
+        <h3>Product 1</h3>
+        <p>₹999</p>
+        <button onclick="alert('Add to cart')">Add to Cart</button>
+    </div>
+    <div class="card">
+        <img src="https://via.placeholder.com/150" alt="Product 2" />
+        <h3>Product 2</h3>
+        <p>₹1,499</p>
+        <button onclick="alert('Add to cart')">Add to Cart</button>
+    </div>
+    <div class="card">
+        <img src="https://via.placeholder.com/150" alt="Product 3" />
+        <h3>Product 3</h3>
+        <p>₹2,499</p>
+        <button onclick="alert('Add to cart')">Add to Cart</button>
+    </div>
+</div>
+
+</body>
+</html>
+
