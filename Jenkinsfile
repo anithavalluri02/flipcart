@@ -2,55 +2,50 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = "flipcart-demo"
-        REGISTRY = "my-docker-registry.example.com" // change if pushing to registry
+        HUB_USER = "anithavalluri"
+        IMAGE_NAME = "${HUB_USER}/flipcart-demo"
+        CRED_ID = "dockerhub-cred"
     }
 
     stages {
         stage('Checkout') {
-            steps {
-                checkout scm
-            }
+            steps { checkout scm }
         }
         stage('Build') {
-            steps {
-                sh 'mvn clean package -DskipTests'
-            }
+            steps { sh 'mvn clean package -DskipTests' }
         }
         stage('Test') {
-            steps {
-                // If you have tests
-                sh 'mvn test'
-            }
+            steps { sh 'mvn test' }
         }
         stage('Docker Build & Push') {
             steps {
                 script {
-                    dockerImage = docker.build("${IMAGE_NAME}:${env.BUILD_NUMBER}")
-                    // Uncomment if you want push
-                    // docker.withRegistry("https://${REGISTRY}", 'registry-credentials-id') {
-                    //     dockerImage.push()
-                    // }
+                    def imageTag = "${IMAGE_NAME}:${env.BUILD_NUMBER}"
+                    def dockerImage = docker.build(imageTag)
+                    docker.withRegistry('', CRED_ID) {
+                        dockerImage.push()
+                        dockerImage.push("latest")
+                    }
                 }
             }
         }
         stage('Deploy') {
             steps {
-                // you can define deploy logic, e.g. SSH into server and run docker container
-                echo "Deploying..."
+                sshagent (credentials: ['your-server-ssh-cred-id']) {
+                    sh """
+                      docker stop flipcart-demo || true
+                      docker rm flipcart-demo || true
+                      docker pull ${IMAGE_NAME}:${env.BUILD_NUMBER}
+                      docker run -d -p 8989:8080 --name flipcart-demo ${IMAGE_NAME}:${env.BUILD_NUMBER}
+                    """
+                }
             }
         }
     }
 
     post {
-        always {
-            cleanWs()
-        }
-        success {
-            echo "Build succeeded"
-        }
-        failure {
-            echo "Build failed"
-        }
+        always { cleanWs() }
+        success { echo "Build and deploy succeeded" }
+        failure { echo "Pipeline failed" }
     }
 }
