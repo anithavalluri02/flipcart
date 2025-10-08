@@ -31,7 +31,7 @@ pipeline {
         }
         stage('Deploy') {
             steps {
-                sshagent (credentials: ['your-server-ssh-cred-id']) {
+                sshagent (credentials: ['ssh-key']) {
                     sh """
                       docker stop flipcart-demo || true
                       docker rm flipcart-demo || true
