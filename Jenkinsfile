@@ -5,8 +5,7 @@ pipeline {
         HUB_USER = "anithavalluri"
         IMAGE_NAME = "${HUB_USER}/flipcart-demo"
         CRED_ID = "dockerhub-cred"
-        SONARQUBE_ENV = 'sonarqube' // SonarQube server name in Jenkins
-        SONAR_TOKEN = credentials('sonar-token') // Jenkins credential ID
+        SONARQUBE_ENV = 'sonarqube' // Name of SonarQube server configured in Jenkins
     }
 
     stages {
@@ -27,11 +26,16 @@ pipeline {
                 sh 'mvn test'
             }
         }
+
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv("${SONARQUBE_ENV}") {
                     withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-                        sh 'mvn sonar:sonar -Dsonar.login=$SONAR_TOKEN'
+                        sh '''
+                            mvn sonar:sonar \
+                            -Dsonar.projectKey=flipcart \
+                            -Dsonar.login=$SONAR_TOKEN
+                        '''
                     }
                 }
             }
@@ -52,7 +56,7 @@ pipeline {
                     def dockerImage = docker.build(imageTag)
                     docker.withRegistry('', CRED_ID) {
                         dockerImage.push()
-                        dockerImage.push("latest")
+                        dockerImage.push('latest')
                     }
                 }
             }
@@ -77,10 +81,10 @@ pipeline {
             cleanWs()
         }
         success {
-            echo "Build and deploy succeeded"
+            echo '✅ Build and deploy succeeded'
         }
         failure {
-            echo "Pipeline failed"
+            echo '❌ Pipeline failed'
         }
     }
 }
