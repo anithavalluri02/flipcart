@@ -43,7 +43,7 @@ pipeline {
 
         stage('Quality Gate') {
             steps {
-                timeout(time: 2, unit: 'MINUTES') {
+                timeout(time: 5, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
                 }
             }
@@ -69,7 +69,7 @@ pipeline {
                         docker stop flipcart-demo || true
                         docker rm flipcart-demo || true
                         docker pull ${IMAGE_NAME}:${env.BUILD_NUMBER}
-                        docker run -d -p 8989:8080 --name flipcart-demo ${IMAGE_NAME}:${env.BUILD_NUMBER}
+                        docker run -d -p 8008:8080 --name flipcart-demo ${IMAGE_NAME}:${env.BUILD_NUMBER}
                     """
                 }
             }
