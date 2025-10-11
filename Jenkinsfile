@@ -5,18 +5,31 @@ pipeline {
         HUB_USER = "anithavalluri"
         IMAGE_NAME = "${HUB_USER}/flipcart-demo"
         CRED_ID = "dockerhub-cred"
+        SONARQUBE_ENV = 'SonarQube' // SonarQube server name in Jenkins
+        SONAR_TOKEN = credentials('SONAR_TOKEN') // Jenkins credential ID
     }
 
     stages {
         stage('Checkout') {
             steps { checkout scm }
         }
+
         stage('Build') {
             steps { sh 'mvn clean package -DskipTests' }
         }
+
         stage('Test') {
             steps { sh 'mvn test' }
         }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv("${SONARQUBE_ENV}") {
+                    sh "mvn sonar:sonar -Dsonar.login=${SONAR_TOKEN}"
+                }
+            }
+        }
+
         stage('Docker Build & Push') {
             steps {
                 script {
@@ -29,6 +42,7 @@ pipeline {
                 }
             }
         }
+
         stage('Deploy') {
             steps {
                 sshagent (credentials: ['ssh-key']) {
