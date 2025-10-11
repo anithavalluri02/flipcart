@@ -11,15 +11,21 @@ pipeline {
 
     stages {
         stage('Checkout') {
-            steps { checkout scm }
+            steps {
+                checkout scm
+            }
         }
 
         stage('Build') {
-            steps { sh 'mvn clean package -DskipTests' }
+            steps {
+                sh 'mvn clean package -DskipTests'
+            }
         }
 
         stage('Test') {
-            steps { sh 'mvn test' }
+            steps {
+                sh 'mvn test'
+            }
         }
 
         stage('SonarQube Analysis') {
@@ -55,12 +61,12 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                sshagent (credentials: ['ssh-key']) {
+                sshagent(credentials: ['ssh-key']) {
                     sh """
-                      docker stop flipcart-demo || true
-                      docker rm flipcart-demo || true
-                      docker pull ${IMAGE_NAME}:${env.BUILD_NUMBER}
-                      docker run -d -p 8989:8080 --name flipcart-demo ${IMAGE_NAME}:${env.BUILD_NUMBER}
+                        docker stop flipcart-demo || true
+                        docker rm flipcart-demo || true
+                        docker pull ${IMAGE_NAME}:${env.BUILD_NUMBER}
+                        docker run -d -p 8989:8080 --name flipcart-demo ${IMAGE_NAME}:${env.BUILD_NUMBER}
                     """
                 }
             }
@@ -69,9 +75,7 @@ pipeline {
 
     post {
         always {
-            
-                cleanWs()
-            }
+            cleanWs()
         }
         success {
             echo "Build and deploy succeeded"
