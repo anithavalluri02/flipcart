@@ -25,7 +25,17 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv("${SONARQUBE_ENV}") {
-                    sh "mvn sonar:sonar -Dsonar.login=${SONAR_TOKEN}"
+                    withEnv(["SONAR_TOKEN=${SONAR_TOKEN}"]) {
+                        sh 'mvn sonar:sonar -Dsonar.login=$SONAR_TOKEN'
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 2, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
                 }
             }
         }
@@ -58,8 +68,16 @@ pipeline {
     }
 
     post {
-        always { cleanWs() }
-        success { echo "Build and deploy succeeded" }
-        failure { echo "Pipeline failed" }
+        always {
+            node {
+                cleanWs()
+            }
+        }
+        success {
+            echo "Build and deploy succeeded"
+        }
+        failure {
+            echo "Pipeline failed"
+        }
     }
 }
