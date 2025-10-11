@@ -5,8 +5,8 @@ pipeline {
         HUB_USER = "anithavalluri"
         IMAGE_NAME = "${HUB_USER}/flipcart-demo"
         CRED_ID = "dockerhub-cred"
-        SONARQUBE_ENV = 'SonarQube' // SonarQube server name in Jenkins
-        SONAR_TOKEN = credentials('SONAR_TOKEN') // Jenkins credential ID
+        SONARQUBE_ENV = 'sonarqube' // SonarQube server name in Jenkins
+        SONAR_TOKEN = credentials('sonar-token') // Jenkins credential ID
     }
 
     stages {
