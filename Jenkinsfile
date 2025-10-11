@@ -27,12 +27,11 @@ pipeline {
                 sh 'mvn test'
             }
         }
-
         stage('SonarQube Analysis') {
-            steps {
-                withSonarQubeEnv("${SONARQUBE_ENV}") {
-                    withEnv(["SONAR_TOKEN=${SONAR_TOKEN}"]) {
-                        sh 'mvn sonar:sonar -Dsonar.login=$SONAR_TOKEN'
+    steps {
+        withSonarQubeEnv("${SONARQUBE_ENV}") {
+            withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                sh 'mvn sonar:sonar -Dsonar.login=$SONAR_TOKEN'
                     }
                 }
             }
